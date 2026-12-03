@@ -10,7 +10,7 @@ Special thanks to their [YouTube tutorial](https://www.youtube.com/watch?v=npZSx
 
 ## 🎯 What is OLI?
 
-OLI is a fork that transforms the educational demo into a feature filled, interactive MCP system. While the original project emphasizes simplicity and education, OLI focuses on:
+OLI is a fork that transforms the educational demo into a CLI oriented context based interactive MCP system. While the original project emphasizes simplicity and education, OLI focuses on:
 
 - Interactive chat sessions with Ollama models
 - Expanded tooling capabilities
