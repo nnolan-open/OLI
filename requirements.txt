@@ -1,5 +1,5 @@
-mcp>=1.0.0
+mcp
+httpx
 ollama
-fastapi
-uvicorn
 psutil
+requests

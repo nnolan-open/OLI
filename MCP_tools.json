@@ -1,0 +1,148 @@
+{
+    "tools": [
+        {
+            "name": "add",
+            "description": "Add two numbers together",
+            "inputSchema": {
+                "type": "object",
+                "required": ["a", "b"],
+                "properties": {
+                    "a": {
+                        "type": "number",
+                        "description": "First number"
+                    },
+                    "b": {
+                        "type": "number",
+                        "description": "Second number"
+                    }
+                }
+            }
+        },
+        {
+            "name": "BBC_Headlines",
+            "description": "BBC News headlines in xml rss feed. top_stories is default.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "topic": {
+                        "type": "string",
+                        "description": "topic options are: top_stories, World, UK, Business_General, Business_Economy, Business_Companies, Politics, Technology, Science_and_environment, Health, Education, Entertainment_and_arts"
+                    }
+                }
+            }
+        },
+        {
+            "name": "manSearch",
+            "description": "man --wildcard -aw Search for available man pages",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "topic": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        {
+            "name": "manPage",
+            "description": "Any man page you can search with manSearch with a target number. give section numbers",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "section": {
+                        "type": "string"
+                    },
+                    "topic": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        {
+            "name": "systemInfo",
+            "description": "Get system information",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "platform": {
+                        "type": "string"
+                    },
+                    "memory": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        {
+            "name": "systemTime",
+            "description": "Get system time in UTC (date -u)",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "datestring": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        {
+            "name": "readFile",
+            "description": "Read the complete contents of a file and return the text. This is a read-only operation that does not modify the file. Path must not contain '../'.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["path"],
+                "properties": {
+                    "path": {
+                        "type": "string",
+                        "description": "File path relative to the working directory"
+                    }
+                }
+            }
+        },
+        {
+            "name": "listFiles",
+            "description": "List files in a directory within the working directory. Path must not contain '../'. Returns ls -lth style output with type, size, date, and name. Entries are sorted newest first. Use this to inspect a directory; type 'f' means file, 'd' means directory, 'l' means symlink. After using listFiles to see entries, use readFile only on entries with type 'f' or 'l', never on 'd'.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "path": {
+                        "type": "string",
+                        "description": "Directory path relative to the working directory. Defaults to '.' (working directory)."
+                    }
+                }
+            }
+        },
+        {
+            "name": "writeTextToFile",
+            "description": "Write (append) text content to a file. If the file does not exist, it will be created. If it already exists. Path must not contain '../'.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["path", "text"],
+                "properties": {
+                    "path": {
+                        "type": "string",
+                        "description": "File path relative to the working directory"
+                    },
+                    "text": {
+                        "type": "string",
+                        "description": "Text content to write"
+                    }
+                }
+            }
+        },
+        {
+            "name": "displaceFile",
+            "description": "Displace a file by rotating it to .1, shifting any existing .1 through .7 up to .2 through .8. Useful for iterative work as an alternative to deleting files.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["path"],
+                "properties": {
+                    "path": {
+                        "type": "string",
+                        "description": "File path relative to the working directory"
+                    }
+                }
+            }
+        }
+    ]
+}

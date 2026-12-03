@@ -1,0 +1,5 @@
+{
+    "model":   "gemma4:e2b",
+    "server_script": "MCP_serv_I.py",
+    "base_url": "http://127.0.0.1:11434"
+}

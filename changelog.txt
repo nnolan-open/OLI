@@ -1,0 +1,21 @@
+2026 Nov 25 21:55 - 2 - Initial working chat client with MCP tool support. Single prompt and interactive modes. Basic tool call handling.
+2026 Nov 27 08:43 - L - Added multi-round tool calling loop, allowing the LLM to chain multiple tool calls in a single exchange.
+2026 Nov 28 08:31 - N - Added context management commands (/save, /load, /clear) for persisting and restoring conversation history to files.
+2026 Nov 28 20:07 - R - Removed context management features, streamlined back to basic interactive chat while retaining improved code organization (parse_args function, async session context manager).
+2026 Nov 28 20:57 T2 - /think toggle. modified for streaming. broken TC. re-added missing features from R. beginning of monolithic fork
+2026 Nov 29 18:07 - D3 - Major refactor with streaming support, externalized chat_support module, /think toggle for streaming thinking tokens, multiline input with """ syntax, and fixed ToolCall object handling with proper deduplication.
+2026 Nov 29 22:22 - C - added ctrl-c to break streaming and get back to chat loop
+
+2026 Nov 29 22:19 - T5 - separately maintained from D series. retains monolithic structure (chat_support functions all in client). brings features in from D3
+
+<future> - T6 - add ctrl-c 
+<todo> - ?? - remote server with auth and CA
+
+2026 Nov 30 15:33 - X - Replaced ollama Python SDK with direct HTTP calls using httpx. Embedded all MCP session and tool-format code (no external chat_support imports). Added explicit long timeout (900s) to fix ReadTimeout during tool-calling. Simplified tool call handling to JSON dicts.
+2026 Nov 30 16:22 - X2 - Replaced local non-async function implementations (save_messages, load_messages, mcp_tool_to_ollama_api_format) with imports from chat_support module. Removed duplicate code from client file.
+2026 Nov 30 10:20 - X3 - loads `client_config.json` and falls back to defaults if missing.  Adds optional HTAuth parameters
+
+2026 Nov 30 23:14 - X4 - -t/--think now enables thinking token streaming in non-interactive mode too. In X3, thinking stream was only available via /think toggle during interactive sessions.
+2026 Dec 01 15:34 - X5 - Implemented -c/--context flag: loads context file at start of session in both interactive and non-interactive modes. In non-interactive mode, saves context after chat completes. Fixed scoping bug by loading context before the if/else branch and passing messages list as a parameter to interactive_session instead of creating it inside.
+2026 Dec 02 17:36 - I - Added /image <path> command for attaching images to the next prompt (vision models). Image is base64-encoded and sent in the "images" array of the user message. Also added robust error handling in chat() with explicit catches for httpx.HTTPStatusError (reports status code, reason, and body snippet) and generic Exception (reports type name and message). Default server script changed to MCP_serv_I.py.
+

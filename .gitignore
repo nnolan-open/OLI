@@ -90,9 +90,10 @@ Desktop.ini
 # =====================================
 # Ollama / Local AI Artifacts
 # =====================================
+## oops. I use data/ for my tools. TODO rename it!
 models/
 cache/
-data/
+#data/
 tmp/
 
 # =====================================
@@ -132,4 +133,4 @@ coverage.xml
 # =====================================
 *.swp
 *.swo
-*~
+*~__pycache__/
