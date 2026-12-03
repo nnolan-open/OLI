@@ -32,7 +32,7 @@ OLI/
 ├── changelog.txt         # Detailed change log
 ├── chat_support/         # Chat-related utilities and helper funcions
 ├── archive/              # Historical versions and references
-├── data/                 # Persistent data storage for tools. Client shouldn't access directly
+├── data/                 # Persistent data storage for tools. Model shouldn't access directly
 └── Workspace/            # Active working directory for file operations
 ```
 
