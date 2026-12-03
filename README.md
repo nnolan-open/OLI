@@ -55,11 +55,14 @@ cat prompt.txt | python client_I.py -c context.json
 
 ## 🛠 Available Tools
 
+All file handling in './Workspace' presented as './' to the agent '..' not allowed.
 OLI expands on the original toolset:
 
-- **add(a, b)** - Add two numbers
+- **add(a, b)** - Add two numbers (kept from demo)
 - **BBC headlines** - Fetch news headlines by topic
-- **File operations** - Read/write files in the Workspace directory
+- **readFile** - read files in the Workspace directory 
+- **AppendtoFile** - write files in the Workspace directory
+- **RotateFile** - safer alternative to deleting. log-rotate style.
 - *(More tools to come)*
 
 ## 🔜 Planned Features
