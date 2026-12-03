@@ -80,7 +80,7 @@ OLI expands on the original toolset:
 | Complexity | Minimal | Expanded tooling |
 | Learning curve | Ideal for beginners | More advanced |
 | File handling | None | Workspace directory support |
-| External integrations | None | BBC News and more |
+| External integrations | None | BBC News (for now) |
 
 ## 📚 References
 
