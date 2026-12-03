@@ -60,6 +60,11 @@ OLI expands on the original toolset:
 
 - **add(a, b)** - Add two numbers (kept from demo)
 - **BBC headlines** - Fetch news headlines by topic
+- **manSearch** - search for man pages on a topic
+- **manPage** - view a man page
+- **systemInfo** - some basic system info 
+- **systemTime** - System time in UTC for time context tasks
+- **listFiles** - list files with type, size and time within Workspace directory. 
 - **readFile** - read files in the Workspace directory 
 - **AppendtoFile** - write files in the Workspace directory
 - **RotateFile** - safer alternative to deleting. log-rotate style.
