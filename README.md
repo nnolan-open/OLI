@@ -10,7 +10,7 @@ Special thanks to their [YouTube tutorial](https://www.youtube.com/watch?v=npZSx
 
 ## 🎯 What is OLI?
 
-OLI is a fork that transforms the educational demo into a production-oriented, interactive MCP system. While the original project emphasizes simplicity and education, OLI focuses on:
+OLI is a fork that transforms the educational demo into a feature filled, interactive MCP system. While the original project emphasizes simplicity and education, OLI focuses on:
 
 - Interactive chat sessions with Ollama models
 - Expanded tooling capabilities
@@ -46,6 +46,7 @@ pip install -r requirements.txt
 # interactive mode (add -t for think streaming, or just use /think)
 python client_I.py -i
 # cat a file to it and save it to an existing context.json. -t to stream think tokens
+# fix for touch in-coming. 
 touch context.json
 cat prompt.txt | python client_I.py -c context.json
 ```
@@ -55,7 +56,6 @@ cat prompt.txt | python client_I.py -c context.json
 OLI expands on the original toolset:
 
 - **add(a, b)** - Add two numbers
-- **get_weather(city)** - Get weather information
 - **BBC headlines** - Fetch news headlines by topic
 - **File operations** - Read/write files in the Workspace directory
 - *(More tools to come)*
