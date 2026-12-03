@@ -9,6 +9,7 @@ import time
 import psutil
 import json
 from tools.BBC import get_JSONHeadline
+from tools.fileHelper import displaceFile
 
 app = Server("MCP_serv_X.py")
 
@@ -190,6 +191,16 @@ async def call_tool(name: str, arguments: dict) -> list[types.TextContent]:
             with open(resolved, 'a') as f:
                 f.write(text)
             return [types.TextContent(type="text", text=f"Appended to {user_path}")]
+        except Exception as e:
+            return [types.TextContent(type="text", text=str(e))]
+    elif name == "displaceFile":
+        user_path = arguments.get("path", "")
+        if not user_path:
+            return [types.TextContent(type="text", text="")]
+        try:
+            resolved = validate_path(user_path)
+            success = displaceFile(str(resolved))
+            return [types.TextContent(type="text", text=f"Displaced {user_path}")]
         except Exception as e:
             return [types.TextContent(type="text", text=str(e))]
     else:

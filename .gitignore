@@ -134,3 +134,6 @@ coverage.xml
 *.swp
 *.swo
 *~__pycache__/
+# prevent my local config from going up. keeping only the example 
+client_config.json
+./WorkSpace/*
