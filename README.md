@@ -4,7 +4,7 @@ An expanded MCP client/server system designed for an `ollama run`-like interacti
 
 ## 🏆 Credits
 
-This project would not exist without **[thecuriousarchitect09](https://github.com/thecuriousarchitect09)**'s original [python-mcp-demo](https://github.com/thecuriousarchitect09/python-mcp-demo). Their implementation is clean, well-structured, and — most importantly — an excellent learning resource. If you're new to MCP, **start with the original**. It teaches the core concepts beautifully.
+This project would not exist without **[thecuriousarchitect09](https://github.com/thecuriousarchitect09)**'s original [python-mcp-demo](https://github.com/thecuriousarchitect09/python-mcp-demo). Their implementation is clean, well-structured, and *most importantly* an excellent learning resource. If you're new to MCP, **start with the original**. It teaches the core concepts beautifully.
 
 Special thanks to their [YouTube tutorial](https://www.youtube.com/watch?v=npZSxa5GWbw) which made the initial implementation possible and demystified MCP server/client architecture.
 
@@ -43,7 +43,11 @@ pip install -r requirements.txt
 ## ▶️ Running
 
 ```bash
-python client_I.py
+# interactive mode (add -t for think streaming, or just use /think)
+python client_I.py -i
+# cat a file to it and save it to an existing context.json. -t to stream think tokens
+touch context.json
+cat prompt.txt | python client_I.py -c context.json
 ```
 
 ## 🛠 Available Tools
