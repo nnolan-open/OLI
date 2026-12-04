@@ -113,7 +113,7 @@
             }
         },
         {
-            "name": "writeTextToFile",
+            "name": "appendTextToFile",
             "description": "Write (append) text content to a file. If the file does not exist, it will be created. If it already exists. Path must not contain '../'.",
             "inputSchema": {
                 "type": "object",
@@ -131,7 +131,7 @@
             }
         },
         {
-            "name": "displaceFile",
+            "name": "safeDeleteFile",
             "description": "Displace a file by rotating it to .1, shifting any existing .1 through .7 up to .2 through .8. Useful for iterative work as an alternative to deleting files.",
             "inputSchema": {
                 "type": "object",
@@ -140,6 +140,46 @@
                     "path": {
                         "type": "string",
                         "description": "File path relative to the working directory"
+                    }
+                }
+            }
+        },
+        {
+            "name": "create_sqlite_db",
+            "description": "Create a new SQLite database file. Optionally execute schema SQL to set up tables. Path must not contain '../'.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["path"],
+                "properties": {
+                    "path": {
+                        "type": "string",
+                        "description": "File path relative to the working directory for the new database"
+                    },
+                    "schema_sql": {
+                        "type": "string",
+                        "description": "Optional SQL statements to create tables and indices"
+                    }
+                }
+            }
+        },
+        {
+            "name": "query_sqlite",
+            "description": "Execute a SQL query against a SQLite database file. Path must not contain '../'. SELECT returns JSON array of rows; other statements return affected_rows count.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["path", "query"],
+                "properties": {
+                    "path": {
+                        "type": "string",
+                        "description": "File path relative to the working directory of the SQLite database"
+                    },
+                    "query": {
+                        "type": "string",
+                        "description": "SQL query to execute"
+                    },
+                    "params": {
+                        "type": "array",
+                        "description": "Optional list of parameters for parameterized queries"
                     }
                 }
             }
