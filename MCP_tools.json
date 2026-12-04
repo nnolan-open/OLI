@@ -45,15 +45,21 @@
         },
         {
             "name": "manPage",
-            "description": "Any man page you can search with manSearch with a target number. give section numbers",
+            "description": "Retrieves a man page in paginated blocks of approximately 200 lines. Returns JSON: [\"textblock\", block_num, total_blocks]. Block numbers are 1-indexed. Call with block=1 (default) to start, then continue with block=2, 3, etc. until block_num >= total_blocks. Use section numbers like '1' for general commands or '1p' for POSIX-standard pages.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "section": {
-                        "type": "string"
-                    },
                     "topic": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Name of the command or topic to look up"
+                    },
+                    "section": {
+                        "type": "string",
+                        "description": "Man page section number, e.g., '1' for user commands, '1p' for POSIX, '2' for system calls"
+                    },
+                    "block": {
+                        "type": "integer",
+                        "description": "Block number to retrieve (1-indexed). Defaults to 1 if omitted. Use the block_num and total_blocks from previous responses to navigate long pages."
                     }
                 }
             }

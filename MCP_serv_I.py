@@ -10,8 +10,9 @@ import psutil
 import time
 from tools.BBC import get_JSONHeadline
 from tools.fileHelper import validate_path, human_size, displaceFile, WORK_DIR, create_sqlite_db, query_sqlite
+from tools.pages import pagedMan
 
-app = Server("MCP_serv_X.py")
+app = Server("MCP_serv_I.py")
 
 TOOL_JSON_PATH = './MCP_tools.json'
 
@@ -54,12 +55,11 @@ async def call_tool(name: str, arguments: dict) -> list[types.TextContent]:
     elif name == "manPage":
         topic = arguments["topic"]
         section = arguments["section"]
+        block = arguments.get("block", 1)
         if not topic:
             raise ValueError("topic is required")
-        output = subprocess.check_output(
-            ["man", section, topic]
-        ).decode("utf-8")
-        return [types.TextContent(type="text", text=output)]
+        result = pagedMan(topic, section, block)
+        return [types.TextContent(type="text", text=json.dumps(result))]
     elif name == "BBC_Headlines":
         topic = arguments["topic"]
         if not topic:
