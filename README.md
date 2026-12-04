@@ -66,8 +66,10 @@ OLI expands on the original toolset:
 - **systemTime** - System time in UTC for time context tasks
 - **listFiles** - list files with type, size and time within Workspace directory. 
 - **readFile** - read files in the Workspace directory 
-- **AppendtoFile** - write files in the Workspace directory
-- **RotateFile** - safer alternative to deleting. log-rotate style.
+- **appendToTextFile** - write files in the Workspace directory
+- **safeDeleteFile** - safer alternative to deleting. log-rotate style.
+- **create_sqlite_db** - Create a new SQLite database file with optional schema SQL
+- **query_sqlite** - Execute SQL queries against a SQLite database file (SELECT returns JSON rows, others return affected row count)
 - *(More tools to come)*
 
 ## 🔜 Planned Features
