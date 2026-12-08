@@ -1,35 +1,9 @@
-# client_X5.py - Ollama chat client using httpx instead of ollama SDK
-# Modified: Replaced local implementations of non-async functions with imports
-# from chat_support modules.
-# Uses direct HTTP calls to Ollama API for more control.
-# Fixed: set httpx client timeout explicitly to avoid ReadTimeout
-# during long streaming or tool-calling responses.
-# Embeds MCP session and tool-format code (no external imports).
-# Pressing Ctrl+C during "for chunk in response:" interrupts the
-# chat API call and returns to the input loop.
-#
-# New in X3:
-# - Import connection/config parameters from client_config.json
-# - Add support for HTTPS with custom CA certificate
-# - Add support for HTTP Basic Auth headers
-# - Backwards-compatible: falls back to defaults if config is absent or keys missing
-#
-# New in X4:
-# - -t/--think now enables thinking token streaming in non-interactive mode too
-#
-# New in X5:
-# - Implement -c/--context: load context file at start of session (both modes)
-# - In non-interactive mode, save context after chat completes
-# - Fix scoping bug: load context before if/else branch and pass messages
-#   list as parameter to interactive_session instead of creating inside it
-#
-# New in X5a:
-# - Add /image <path> command for attaching images to the next prompt (vision models)
-# - Image is base64-encoded and sent in the "images" array of the user message
-#
-# New in I:
-# - Catch unhandled HTTPStatusError and general exceptions in chat()
-# - Report exception name and details, then return to chat loop
+# client_I.py - Ollama chat client using httpx instead of ollama SDK
+# Modified: Added /show and /model commands to interactive session
+# /show queries /api/show/ for model info
+# /model <name> changes the active model
+# Neither adds to the context window
+# Added: Tool call lines printed in blue
 
 import asyncio
 import json
@@ -40,6 +14,7 @@ import re
 import contextlib
 import os
 import base64
+import uuid
 
 # Default config (kept as fallback if client_config.json is not found)
 DEFAULT_CONFIG = {
@@ -77,6 +52,7 @@ AUTH_PASS = CONFIG.get("auth_pass")
 
 # ANSI color codes
 GRAY = "\033[90m"
+BLUE = "\033[94m"
 RESET = "\033[0m"
 
 # Embedded MCP session logic (no external chat_support import)
@@ -122,11 +98,11 @@ def parse_args():
     return args
 
 # Shared httpx client with explicit long timeout
-# ReadTimeout was firing after 5s on streaming; Ollama tool-calling takes longer.
 HTTPX_TIMEOUT = httpx.Timeout(1200.0, connect=30.0)
 
-async def chat(user_message, messages, ollama_tools, session, show_think, pending_image_b64=None):
+async def chat(user_message, messages, ollama_tools, session, show_think, model_name, pending_image_b64=None):
     """Process one chat exchange with streaming and multi-round tool calling via httpx."""
+    global MODEL
     # Build user message, optionally including image
     if pending_image_b64:
         messages.append({"role": "user", "content": user_message, "images": [pending_image_b64]})
@@ -136,7 +112,7 @@ async def chat(user_message, messages, ollama_tools, session, show_think, pendin
 
     while True:
         request_body = {
-            "model": MODEL,
+            "model": model_name,
             "messages": messages,
             "tools": ollama_tools,
             "options": {"timeout": 120000},
@@ -146,7 +122,7 @@ async def chat(user_message, messages, ollama_tools, session, show_think, pendin
         full_content = ""
         full_think = ""
         tool_calls = []
-        tool_call_ids = set()
+        tool_call_id_tracking = []  # List to track all tool call IDs
         interrupted = False
 
         try:
@@ -186,8 +162,14 @@ async def chat(user_message, messages, ollama_tools, session, show_think, pendin
                                 fn_name = tc.get("function", {}).get("name", "")
                                 fn_args = tc.get("function", {}).get("arguments", "")
                                 tc_id = f"{fn_name}:{fn_args}"
-                                if tc_id not in tool_call_ids:
-                                    tool_call_ids.add(tc_id)
+                                if tc_id not in tool_call_id_tracking:
+                                    tool_call_id_tracking.append(tc_id)
+                                    # If no id provided, generate one ourselves
+                                    if not tc.get("id"):
+                                        tc["id"] = f"call_{str(uuid.uuid4())[:8]}"
+                                        tool_call_id_tracking.append(tc["id"])
+                                    else:
+                                        tool_call_id_tracking.append(tc["id"])
                                     tool_calls.append(tc)
         except (KeyboardInterrupt, asyncio.CancelledError):
             interrupted = True
@@ -228,9 +210,9 @@ async def chat(user_message, messages, ollama_tools, session, show_think, pendin
                 fn = tc.get("function", {})
                 fn_name = fn.get("name", "")
                 fn_args = fn.get("arguments", "")
-                print(f"[Ollama] Calling tool: {fn_name}({fn_args})")
+                print(f"{BLUE}[Ollama] Calling tool: {fn_name}({fn_args}){RESET}")
                 tool_result = await call_mcp_tool(session, fn_name, fn_args)
-                print(f"[MCP]    Result: {tool_result}")
+                print(f"{BLUE}[MCP]    Result: {tool_result}{RESET}")
                 messages.append({
                     "role": "tool",
                     "content": tool_result,
@@ -243,15 +225,63 @@ async def chat(user_message, messages, ollama_tools, session, show_think, pendin
                 "thinking": full_think,
             })
             break
-
-    print(f"\nAssistant: {full_content}")
+    if not show_think:
+        print(f"\nAssistant: {full_content}")
     return messages
 
+async def show_model_info(model_name):
+    """Query Ollama's /api/show endpoint for model information.
+    POST with JSON body {"model": "<name>"} as documented.
+    """
+    client_kwargs = {"timeout": HTTPX_TIMEOUT}
+    if HTTPS_CA_CERT:
+        client_kwargs["verify"] = HTTPS_CA_CERT
+    if AUTH_USER is not None and AUTH_PASS is not None:
+        client_kwargs["auth"] = (AUTH_USER, AUTH_PASS)
+
+    async with httpx.AsyncClient(**client_kwargs) as client:
+        try:
+            response = await client.post(
+                f"{OLLAMA_BASE_URL}/api/show",
+                json={"model": model_name}
+            )
+            response.raise_for_status()
+            data = response.json()
+
+            print(f"\n[show] Model: {model_name}")
+            print("-" * 40)
+
+            # Display key fields from the show response
+            if "model_info" in data:
+                info = data["model_info"]
+                param_count = info.get("general.parameter_count", "N/A")
+                print(f"Parameters: {param_count}")
+
+            if "description" in data:
+                print(f"Description: {data['description']}")
+
+            if "template" in data:
+                template = data["template"]
+                if len(template) > 200:
+                    template = template[:200] + "..."
+                print(f"Template: {template}")
+
+            if "details" in data:
+                details = data["details"]
+                if "num_parameters" in details:
+                    print(f"Num parameters: {details['num_parameters']}")
+
+        except httpx.HTTPStatusError as e:
+            print(f"[show] HTTP error {e.response.status_code}: {e}")
+        except Exception as e:
+            print(f"[show] Error: {e}")
+
 async def interactive_session(session, ollama_tools, initial_think, messages):
+    global MODEL
     show_think = initial_think
     pending_image_b64 = None
     print("Interactive mode. Type '/end' to quit.")
-    print('Commands: /save, /load, /clear, /think (toggle thinking stream), /image <path>, """ (multiline)')
+    print('Commands: /save, /load, /clear, /think, /show, /model <name>, /image <path>, """ (multiline)')
     print("Press Ctrl+C during streaming to interrupt and return to input.\n")
     while True:
         try:
@@ -291,6 +321,18 @@ async def interactive_session(session, ollama_tools, initial_think, messages):
             show_think = not show_think
             print(f"[think stream: {'on' if show_think else 'off'}]")
             continue
+        if re.match(r'^/show\s*$', line):
+            await show_model_info(MODEL)
+            continue
+        if line.startswith('/model'):
+            parts = line.split(maxsplit=1)
+            if len(parts) < 2:
+                print("[error: /model requires a model name]")
+            else:
+                new_model = parts[1].strip()
+                MODEL = new_model
+                print(f"[model changed to: {MODEL}]")
+            continue
         if line.startswith('/image'):
             parts = line.split(maxsplit=1)
             if len(parts) < 2:
@@ -313,13 +355,18 @@ async def interactive_session(session, ollama_tools, initial_think, messages):
             while multi_line[-1] != '"""':
                 multi_line.append(input())
             line = '\n'.join(multi_line[:-1])
-        messages = await chat(line, messages, ollama_tools, session, show_think, pending_image_b64)
+        messages = await chat(line, messages, ollama_tools, session, show_think, MODEL, pending_image_b64)
         pending_image_b64 = None  # Reset after sending
 
 async def main():
+    global MODEL
     args = parse_args()
+
+    # If model specified via CLI arg, use it
+    if args.model:
+        MODEL = args.model
+
     # Initialize messages list and load context if provided
-    # Done before the if/else branch to avoid scoping issues
     messages = []
     if args.context:
         loaded = load_messages(args.context)
@@ -329,7 +376,7 @@ async def main():
         if args.interactive:
             await interactive_session(session, ollama_tools, args.think, messages)
         else:
-            await chat(args.prompt, messages, ollama_tools, session, args.think)
+            await chat(args.prompt, messages, ollama_tools, session, args.think, MODEL)
             # In non-interactive mode, save context after chat completes
             if args.context:
                 save_messages(args.context, messages)
