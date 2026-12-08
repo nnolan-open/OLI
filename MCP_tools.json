@@ -150,6 +150,25 @@
                 }
             }
         },
+	{
+            "name": "safeOverwriteFile",
+            "description": "Overwrites a file. automatically backs up any pre-existing with safeDeleteFile",
+            "inputSchema": {
+                "type": "object",
+                "required": ["path", "text"],
+                "properties": {
+                    "path": {
+                        "type": "string",
+                        "description": "File path relative to the working directory"
+                    },
+                    "text": {
+                        "type": "string",
+                        "description": "Text content to write"
+                    }
+                }
+            }
+        },
+
         {
             "name": "create_sqlite_db",
             "description": "Create a new SQLite database file. Optionally execute schema SQL to set up tables. Path must not contain '../'.",

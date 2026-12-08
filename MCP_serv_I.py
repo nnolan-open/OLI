@@ -153,6 +153,22 @@ async def call_tool(name: str, arguments: dict) -> list[types.TextContent]:
             return [types.TextContent(type="text", text=f"Displaced {user_path}")]
         except Exception as e:
             return [types.TextContent(type="text", text=str(e))]
+    elif name == "safeOverwriteFile":
+        user_path = arguments.get("path", "")
+        text = arguments.get("text", "")
+        if not user_path:
+            return [types.TextContent(type="text", text="")]
+        try:
+            resolved = validate_path(user_path)
+            # Ensure parent directories exist
+            resolved.parent.mkdir(parents=True, exist_ok=True)
+            if pathlib.Path(str(resolved)).is_file():
+                displaceFile(str(resolved))
+            with open(resolved, 'w') as f:
+                f.write(text)
+            return [types.TextContent(type="text", text=f"backed up and wrote to new {user_path}")]
+        except Exception as e:
+            return [types.TextContent(type="text", text=str(e))]
     elif name == "create_sqlite_db":
         user_path = arguments.get("path", "")
         schema_sql = arguments.get("schema_sql", "")
