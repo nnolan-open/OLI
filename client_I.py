@@ -213,9 +213,11 @@ async def chat(user_message, messages, ollama_tools, session, show_think, model_
                 print(f"{BLUE}[Ollama] Calling tool: {fn_name}({fn_args}){RESET}")
                 tool_result = await call_mcp_tool(session, fn_name, fn_args)
                 print(f"{BLUE}[MCP]    Result: {tool_result}{RESET}")
+                # Include tool_call_id so Ollama matches this response to the original call
                 messages.append({
                     "role": "tool",
                     "content": tool_result,
+                    "tool_call_id": tc["id"],
                 })
         else:
             # Either no tool calls, or was interrupted

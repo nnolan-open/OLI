@@ -33,7 +33,7 @@ OLI/
 ├── chat_support/         # Chat-related utilities and helper funcions
 ├── archive/              # Historical versions and references
 ├── data/                 # Persistent data storage for tools. Model shouldn't access directly
-└── Workspace/            # Active working directory for file operations
+└── WorkSpace/            # Active working directory for file operations
 ```
 
 ## 🔧 Installation
@@ -55,7 +55,7 @@ cat prompt.txt | python client_I.py -c context.json
 
 ## 🛠 Available Tools
 
-All file handling in './Workspace' presented as './' to the agent '..' not allowed.
+All file handling in './WorkSpace' presented as './' to the agent '..' not allowed.
 OLI expands on the original toolset:
 
 - **add(a, b)** - Add two numbers (kept from demo)
@@ -64,9 +64,9 @@ OLI expands on the original toolset:
 - **manPage** - view a man page
 - **systemInfo** - some basic system info 
 - **systemTime** - System time in UTC for time context tasks
-- **listFiles** - list files with type, size and time within Workspace directory. 
-- **readFile** - read files in the Workspace directory 
-- **appendToTextFile** - write files in the Workspace directory
+- **listFiles** - list files with type, size and time within WorkSpace directory. 
+- **readFile** - read files in the WorkSpace directory 
+- **appendToTextFile** - write files in the WorkSpace directory
 - **safeDeleteFile** - safer alternative to deleting. log-rotate style.
 - **create_sqlite_db** - Create a new SQLite database file with optional schema SQL
 - **query_sqlite** - Execute SQL queries against a SQLite database file (SELECT returns JSON rows, others return affected row count)
@@ -86,7 +86,7 @@ OLI expands on the original toolset:
 | Focus | Education & simplicity | Interactive production use |
 | Complexity | Minimal | Expanded tooling |
 | Learning curve | Ideal for beginners | More advanced |
-| File handling | None | Workspace directory support |
+| File handling | None | WorkSpace directory support |
 | External integrations | None | BBC News (for now) |
 
 ## 📚 References
